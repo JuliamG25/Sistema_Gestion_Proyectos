@@ -2,34 +2,13 @@ import React, { useState } from 'react'
 import { Button } from './Button'
 import { Input } from './Input'
 import { Label } from './Label'
-import { Card, CardContent } from './Card'
-import { Loader2, Eye, EyeOff, Shield, Users, Code, AlertCircle } from 'lucide-react'
-import type { UserRole } from '@/lib/types'
+import { Loader2, Eye, EyeOff, AlertCircle } from 'lucide-react'
 import { authApi } from '@/lib/api/auth'
-
-const roleInfo = {
-  administrador: {
-    icon: Shield,
-    label: 'Administrador',
-    description: 'Acceso completo al sistema',
-  },
-  lider: {
-    icon: Users,
-    label: 'Líder de Proyecto',
-    description: 'Gestión de proyectos y equipos',
-  },
-  desarrollador: {
-    icon: Code,
-    label: 'Desarrollador',
-    description: 'Ejecución de tareas asignadas',
-  },
-}
 
 export function LoginForm() {
   const [isLoading, setIsLoading] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [selectedRole, setSelectedRole] = useState<UserRole | ''>('')
   const [formData, setFormData] = useState({
     email: '',
     password: '',
@@ -62,64 +41,8 @@ export function LoginForm() {
     }
   }
 
-  const handleRoleSelect = (role: UserRole) => {
-    setSelectedRole(role)
-    // Prellenar con credenciales de demo según el rol
-    const demoCredentials: Record<UserRole, { email: string; password: string }> = {
-      administrador: {
-        email: 'carlos.rodriguez@fesc.edu.co',
-        password: 'demo123',
-      },
-      lider: {
-        email: 'maria.garcia@fesc.edu.co',
-        password: 'demo123',
-      },
-      desarrollador: {
-        email: 'juan.perez@fesc.edu.co',
-        password: 'demo123',
-      },
-    }
-    
-    const credentials = demoCredentials[role]
-    if (credentials) {
-      setFormData(credentials)
-    }
-  }
-
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
-      {/* Role Selection */}
-      <div className="space-y-3">
-        <Label className="text-foreground">Selecciona tu rol</Label>
-        <div className="grid grid-cols-3 gap-3">
-          {(Object.entries(roleInfo) as [UserRole, typeof roleInfo.administrador][]).map(([role, info]) => {
-            const Icon = info.icon
-            const isSelected = selectedRole === role
-            return (
-              <Card
-                key={role}
-                className={`cursor-pointer transition-all hover:border-primary ${
-                  isSelected ? 'border-primary bg-primary/5 ring-1 ring-primary' : 'border-border'
-                }`}
-                onClick={() => handleRoleSelect(role)}
-              >
-                <CardContent className="p-4 text-center">
-                  <Icon className={`h-6 w-6 mx-auto mb-2 ${isSelected ? 'text-primary' : 'text-muted-foreground'}`} />
-                  <p className={`text-sm font-medium ${isSelected ? 'text-primary' : 'text-foreground'}`}>
-                    {info.label}
-                  </p>
-                </CardContent>
-              </Card>
-            )
-          })}
-        </div>
-        {selectedRole && (
-          <p className="text-sm text-muted-foreground text-center">
-            {roleInfo[selectedRole].description}
-          </p>
-        )}
-      </div>
-
       {/* Email Field */}
       <div className="space-y-2">
         <Label htmlFor="email" className="text-foreground">Correo electrónico</Label>
@@ -182,15 +105,6 @@ export function LoginForm() {
           'Iniciar Sesión'
         )}
       </Button>
-
-      {/* Demo Notice */}
-      {selectedRole && (
-        <div className="rounded-lg bg-secondary/50 p-4 border border-border">
-          <p className="text-sm text-muted-foreground text-center">
-            <strong className="text-foreground">Modo Demo:</strong> Las credenciales se han prellenado. Haz clic en Iniciar Sesión.
-          </p>
-        </div>
-      )}
     </form>
   )
 }
