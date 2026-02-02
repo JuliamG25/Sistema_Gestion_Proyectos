@@ -115,14 +115,43 @@ No usar en producción; cambiar o eliminar usuarios de prueba.
 
 ---
 
-## 8. Solución de problemas
+## 8. Actualización sin perder datos
+
+**⚠️ IMPORTANTE:** Al actualizar en producción, NO uses `docker-compose down -v` (elimina volúmenes).
+
+### Actualizar solo la aplicación (recomendado):
+```bash
+docker-compose stop app
+docker-compose up -d --build app
+```
+
+### Actualizar todo preservando datos:
+```bash
+# 1. Hacer backup (recomendado)
+docker-compose exec mongodb mongodump --out=/tmp/backup
+docker cp fesc-mongodb:/tmp/backup ./mongodb-backup-$(date +%Y%m%d)
+
+# 2. Actualizar SIN eliminar volúmenes
+docker-compose down  # NO usar -v
+docker-compose up -d --build
+
+# 3. Verificar datos
+docker-compose exec mongodb mongosh fesc-proyectos --eval "db.users.countDocuments()"
+```
+
+Ver guía completa en `ACTUALIZACION-HOSTINGER.md`.
+
+---
+
+## 9. Solución de problemas
 
 - **MongoDB no conecta:** `docker-compose logs mongodb`, `docker-compose restart mongodb`. Revisar `MONGODB_URI`.
 - **App no arranca / 502:** `docker-compose logs -f app`. Verificar `HOST=0.0.0.0` y puerto en proxy.
 - **Puerto 4321 ocupado:** En `docker-compose.yml`, `ports: "3000:4321"`.
 - **Seed no corre:** `docker-compose --profile seed-only run --rm seed` y logs de `seed`.
 - **Correos no se envían:** Verificar `SMTP_*` en contenedor y logs; usar contraseña de aplicación o SMTP profesional.
-- **Reconstruir todo:** `docker-compose down -v`, `docker-compose build --no-cache`, `docker-compose up -d`.
+- **Datos perdidos tras actualizar:** Ver `ACTUALIZACION-HOSTINGER.md` para proceso seguro de actualización.
+- **Reconstruir todo (CUIDADO):** `docker-compose down -v`, `docker-compose build --no-cache`, `docker-compose up -d` (⚠️ elimina datos).
 
 ---
 

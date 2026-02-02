@@ -70,6 +70,7 @@ services:
 
 volumes:
   mongodb_data:
+    name: fesc_mongodb_data  # Nombre explícito para facilitar gestión y backups
     driver: local
 
 networks:
