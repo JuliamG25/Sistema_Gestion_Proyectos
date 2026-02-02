@@ -56,5 +56,5 @@ USER astro
 EXPOSE 4321
 
 # Comando para iniciar la aplicación
-# Ejecutar seed si está configurado y luego iniciar el servidor
-CMD ["sh", "-c", "if [ \"$RUN_SEED\" = \"true\" ]; then echo '🌱 Ejecutando seed...' && npm run seed || echo '⚠️ Seed falló o ya existe'; fi && echo '🚀 Iniciando servidor...' && node dist/server-wrapper.js"]
+# Ejecutar seed si está configurado (solo si la BD está vacía) y luego iniciar el servidor
+CMD ["sh", "-c", "if [ \"$RUN_SEED\" = \"true\" ]; then echo '🌱 Verificando seed...' && npm run seed || echo '⚠️ Seed ya ejecutado o error'; fi && echo '🚀 Iniciando servidor...' && node dist/server-wrapper.js"]

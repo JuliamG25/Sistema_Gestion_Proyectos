@@ -11,8 +11,9 @@ dotenv.config();
  * Script de seed para poblar la base de datos con datos de ejemplo
  * 
  * Este script:
- * - Limpia todos los datos existentes
- * - Crea usuarios de prueba (administrador, líder, desarrolladores)
+ * - Verifica si ya hay datos en la base de datos (usuarios)
+ * - Si ya hay datos, no ejecuta el seed (evita duplicar datos)
+ * - Si la base está vacía, crea usuarios de prueba (administrador, líder, desarrolladores)
  * - Crea proyectos de ejemplo
  * - Crea tareas asignadas a los proyectos
  * 
@@ -20,17 +21,24 @@ dotenv.config();
  */
 const seedData = async () => {
   try {
-    console.log('🌱 Iniciando seed de base de datos...\n');
+    console.log('🌱 Verificando si el seed ya fue ejecutado...\n');
     
     await connectDB();
     console.log('✅ Conectado a MongoDB\n');
 
-    // Limpiar datos existentes
-    console.log('🗑️  Limpiando datos existentes...');
-    await User.deleteMany({});
-    await Project.deleteMany({});
-    await Task.deleteMany({});
-    console.log('✅ Datos anteriores eliminados\n');
+    // Verificar si ya hay usuarios en la base de datos
+    const existingUsers = await User.countDocuments({});
+    
+    if (existingUsers > 0) {
+      console.log(`⚠️  El seed ya fue ejecutado anteriormente (${existingUsers} usuario(s) encontrado(s)).`);
+      console.log('   Para ejecutar el seed nuevamente, primero elimina los datos de la base de datos.\n');
+      await mongoose.connection.close();
+      console.log('✅ Conexión cerrada');
+      process.exit(0);
+    }
+
+    console.log('🌱 Iniciando seed de base de datos...\n');
+    console.log('   Base de datos vacía, procediendo con el seed inicial.\n');
 
     // Crear usuarios
     console.log('👥 Creando usuarios...');
